@@ -7,11 +7,16 @@ on:
     paths: [".github/workflows/buoys.yml", "tools/buoys.py"]
 permissions:
   contents: write
+  actions: write
 jobs:
   buoys:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # GitHub switches schedules off after 60 quiet days; re-enabling resets that clock
+      - run: gh workflow enable buoys.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: python3 tools/buoys.py out/buoys.json
       - name: Publish on the data branch (always a single commit)
         run: |
