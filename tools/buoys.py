@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Latest wave readings from every NOAA buoy, as JSON."""
+import datetime as dt
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -23,6 +25,18 @@ for line in text.splitlines():
                  "wvht": num(f[11]), "dpd": num(f[12]), "wtmp": num(f[18])}
 if not out:
     sys.exit("no buoy readings: leaving the last file in place")
+# NOAA's latest row often has no wave value, so keep each buoy's last reading for a few hours
+repo = os.environ.get("GITHUB_REPOSITORY", "StormfWhite/surf")
+try:
+    old_url = f"https://raw.githubusercontent.com/{repo}/data/buoys.json"
+    old = json.load(urllib.request.urlopen(old_url, timeout=30))["buoys"]
+except Exception as e:
+    print("no earlier readings:", e)
+    old = {}
+cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:00Z")
+for bid, reading in old.items():
+    if reading["t"] > cutoff and reading["t"] > out.get(bid, {}).get("t", ""):
+        out[bid] = reading
 path = Path(sys.argv[1])
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(json.dumps({"buoys": out}, separators=(",", ":")))

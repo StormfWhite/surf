@@ -1,7 +1,7 @@
 # NOAA blocks web pages from reading buoys, so copy the latest readings once an hour.
 name: buoys
 on:
-  schedule: [{ cron: "17 * * * *" }]
+  schedule: [{ cron: "7,22,37,52 * * * *" }]
   workflow_dispatch:
   push:
     paths: [".github/workflows/buoys.yml", "tools/buoys.py"]
