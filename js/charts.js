@@ -43,7 +43,7 @@ export function dayChart(el, { date, hours, light, tides, spot, day, now, onHour
     s += `<text class="val" x="${W / 2}" y="34" text-anchor="middle" style="font-size:22px">usually ${heightRange(u.mid)} ft</text>
       <text x="${W / 2}" y="55" text-anchor="middle" style="font-size:12.5px">range ${r1(u.lo)}–${r1(u.hi)} ft on this date in past years</text>
       <text x="${W / 2}" y="76" text-anchor="middle" style="font-size:12.5px">${Math.round(u.surfable * 100)}% chance of fair or good surf</text>
-      <text x="${W / 2}" y="100" text-anchor="middle">too far ahead for a real forecast · tides below are exact</text>`;
+      <text x="${W / 2}" y="100" text-anchor="middle">too far ahead for a real forecast${tides?.length ? ' · tides below are exact' : ''}</text>`;
   } else {
     s += `<text x="${W / 2}" y="55" text-anchor="middle">loading…</text>`;
   }

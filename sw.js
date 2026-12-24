@@ -1,5 +1,5 @@
 // The app shell works offline; data is cached by the app itself.
-const VERSION = 'surf-v1';
+const VERSION = 'surf-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'js/app.js', 'js/data.js', 'js/score.js', 'js/charts.js', 'js/newspot.js', 'spots.json', 'correction.json',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

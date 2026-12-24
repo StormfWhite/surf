@@ -73,7 +73,7 @@ async function refresh() {
 const status = (t) => { $('status').textContent = t; };
 
 // ---------------------------------------------------------------- drawing
-const tidesNow = () => data.tide || (data.fc ? tidesFromLevel(data.fc.hours) : null);
+const tidesNow = () => data.tide || (!spot.tide && data.fc ? tidesFromLevel(data.fc.hours) : null);
 
 function render() {
   const tz = data.fc?.tz || spot.tz, now = S.nowLocal(tz), today = now.slice(0, 10);
