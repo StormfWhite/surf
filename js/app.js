@@ -195,7 +195,7 @@ $('spotBtn').addEventListener('click', (e) => { if (held === 'done') { held = nu
 for (const b of document.querySelectorAll('.close')) b.onclick = () => { b.closest('.sheet').hidden = true; };
 
 const sheet = (title, html) => { $('infoTitle').textContent = title; $('infoBody').innerHTML = html; $('info').hidden = false; };
-$('alertBtn').onclick = () => sheet('Warnings', data.alerts.map((a) => `<div class="alert"><h2>${esc(a.event)}</h2><p>${esc(a.text)}</p></div>`).join(''));
+$('alertBtn').onclick = () => sheet('Warnings', data.alerts.map((a) => `<div class="alert"><h2>${esc(a.event)}</h2><p>${esc(String(a.text ?? '').replace(/([^\n])\n(?![\n*])/g, '$1 '))}</p></div>`).join(''));
 
 function editSpot() {
   if (!spot.custom) return;
