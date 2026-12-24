@@ -1,0 +1,52 @@
+# name | region | lat | lon | facing | swell window (optional)
+Montauk Point (Turtle Cove)|Montauk|41.0655|-71.8640|135|
+Ditch Plains|Montauk|41.0385|-71.9170|160|
+Southampton|Hamptons|40.8615|-72.3930|155|
+Shinnecock East Jetty|Hamptons|40.8405|-72.4760|160|
+Westhampton|Hamptons|40.7975|-72.6500|155|
+Smith Point|Fire Island|40.7325|-72.8660|160|
+Robert Moses|Long Island|40.6205|-73.2620|170|
+Gilgo Beach|Long Island|40.6180|-73.3950|165|
+Jones Beach|Long Island|40.5885|-73.5080|170|
+Lido Beach|Long Island|40.5855|-73.6000|170|
+Long Beach|Long Island|40.5830|-73.6580|170|
+Rockaway 90th St|New York City|40.5830|-73.8140|170|
+Rockaway 67th St|New York City|40.5875|-73.7930|170|
+Camel Rock|North Coast|41.0550|-124.1440|260|
+Salmon Creek|North Coast|38.3540|-123.0670|250|
+Bolinas|San Francisco|37.9040|-122.6800|170|140,230
+Ocean Beach|San Francisco|37.7600|-122.5110|270|
+Linda Mar (Pacifica)|San Francisco|37.5975|-122.5030|280|
+Mavericks|Santa Cruz|37.4925|-122.5010|260|
+Steamer Lane|Santa Cruz|36.9515|-122.0255|170|180,310
+Pleasure Point|Santa Cruz|36.9575|-121.9720|180|170,280
+Moss Landing|Monterey|36.8110|-121.7900|260|
+Carmel Beach|Monterey|36.5540|-121.9310|260|
+Morro Rock|Central Coast|35.3720|-120.8640|270|
+Pismo Beach Pier|Central Coast|35.1385|-120.6440|250|
+Jalama|Central Coast|34.5100|-120.5020|260|
+Refugio|Santa Barbara|34.4625|-120.0690|180|220,290
+Leadbetter|Santa Barbara|34.4015|-119.6990|170|200,280
+Rincon|Ventura|34.3725|-119.4765|200|230,300
+Mondos|Ventura|34.3340|-119.4130|220|230,300
+Emma Wood|Ventura|34.2900|-119.3330|220|
+C Street|Ventura|34.2740|-119.3020|200|220,295
+Oxnard Shores|Ventura|34.1870|-119.2400|245|
+Silver Strand|Ventura|34.1520|-119.2220|240|
+County Line|Malibu|34.0510|-118.9640|200|
+Zuma|Malibu|34.0150|-118.8230|200|
+Malibu Surfrider|Malibu|34.0365|-118.6770|180|180,260
+Santa Monica|Los Angeles|34.0085|-118.4985|230|
+Venice Breakwater|Los Angeles|33.9840|-118.4750|235|
+El Porto|Los Angeles|33.9010|-118.4225|260|
+Hermosa Pier|Los Angeles|33.8620|-118.4035|255|
+Huntington Pier|Orange County|33.6555|-118.0050|220|170,300
+Newport 56th St|Orange County|33.6195|-117.9420|215|
+Trestles|San Clemente|33.3825|-117.5890|215|
+San Onofre|San Clemente|33.3720|-117.5660|230|
+Oceanside Pier|San Diego|33.1935|-117.3860|235|
+Swami's|San Diego|33.0345|-117.2935|250|
+Blacks|San Diego|32.8890|-117.2530|270|
+Pacific Beach|San Diego|32.7975|-117.2570|260|
+Ocean Beach SD|San Diego|32.7500|-117.2535|270|
+Imperial Beach|San Diego|32.5795|-117.1330|260|

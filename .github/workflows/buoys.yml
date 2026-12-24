@@ -1,0 +1,22 @@
+# NOAA blocks web pages from reading buoys, so copy the latest readings once an hour.
+name: buoys
+on:
+  schedule: [{ cron: "17 * * * *" }]
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/buoys.yml", "tools/buoys.py"]
+permissions:
+  contents: write
+jobs:
+  buoys:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/buoys.py out/buoys.json
+      - name: Publish on the data branch (always a single commit)
+        run: |
+          cd out
+          git init -q -b data
+          git add buoys.json
+          git -c user.name=buoys -c user.email=buoys@users.noreply.github.com commit -qm "buoy readings"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
