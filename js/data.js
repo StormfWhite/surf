@@ -47,18 +47,26 @@ export function mergeMarine(json) {
 
 export async function fetchForecast(spot) {
   const at = `latitude=${spot.sea[0]}&longitude=${spot.sea[1]}`;
+  const parts = { s1: 'swell_wave', s2: 'secondary_swell_wave', s3: 'wind_wave' };
   const vars = 'wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction';
+  const extra = Object.values(parts).flatMap((n) => [`${n}_height`, `${n}_period`, `${n}_direction`]);
   const [marine, wx, sst] = await Promise.all([
     getJSON(`${MARINE}?${at}&hourly=${vars}&models=${MODELS.join(',')}&forecast_days=16&timezone=auto`),
     getJSON(`${WEATHER}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,weather_code&forecast_days=16&timezone=auto`),
-    getJSON(`${MARINE}?${at}&hourly=sea_surface_temperature,sea_level_height_msl&forecast_days=16&timezone=auto`).catch(() => null),
+    getJSON(`${MARINE}?${at}&hourly=sea_surface_temperature,sea_level_height_msl,${extra}&forecast_days=16&timezone=auto`).catch(() => null),
   ]);
   const byTime = new Map(wx.hourly.time.map((t, i) => [t, i]));
   const sIdx = new Map((sst?.hourly.time || []).map((t, i) => [t, i]));
   const hours = mergeMarine(marine).map((o) => {
     const i = byTime.get(o.t), j = sIdx.get(o.t), W = wx.hourly;
+    // the separate swells all come from one model, so they add up consistently
+    const swells = {};
+    for (const [key, n] of Object.entries(parts)) {
+      const H = sst?.hourly, h = H?.[`${n}_height`]?.[j], period = H?.[`${n}_period`]?.[j], dir = H?.[`${n}_direction`]?.[j];
+      if (h > 0.05 && period > 0 && dir != null) swells[key] = { h, period, dir };
+    }
     return {
-      ...o,
+      ...o, swells,
       wind: W.wind_speed_10m[i] ?? null, windDir: W.wind_direction_10m[i] ?? null, gust: W.wind_gusts_10m[i] ?? null,
       air: W.temperature_2m[i] ?? null, code: W.weather_code[i] ?? null,
       water: sst?.hourly.sea_surface_temperature[j] ?? null, level: sst?.hourly.sea_level_height_msl[j] ?? null,

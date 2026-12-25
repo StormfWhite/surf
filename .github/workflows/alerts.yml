@@ -1,0 +1,44 @@
+# Tells subscribed phones when the NYC weekend looks surfable (rule in js/alert-rule.js).
+name: alerts
+on:
+  schedule: [{ cron: "11,41 * * * *" }]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency: alerts
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh workflow enable alerts.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save web-push@3.6.7
+      - name: Recall what was already sent
+        run: |
+          mkdir state
+          if git ls-remote --exit-code origin alert-state >/dev/null; then
+            git fetch -q --depth=1 origin alert-state && git show FETCH_HEAD:state.json > state/state.json
+          fi
+      - run: node tools/alerts.mjs state/state.json ${{ inputs.test && '--test' || '' }}
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBS: ${{ secrets.PUSH_SUBS }}
+      - name: Remember it (single commit on its own branch)
+        if: ${{ always() && hashFiles('state/state.json') != '' }}
+        run: |
+          cd state
+          git init -q -b alert-state
+          git add state.json
+          git -c user.name=alerts -c user.email=alerts@users.noreply.github.com commit -qm "alert state"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" alert-state

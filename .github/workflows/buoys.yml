@@ -1,4 +1,4 @@
-# NOAA blocks web pages from reading buoys, so copy the latest readings once an hour.
+# NOAA blocks web pages from reading buoys, so copy the latest readings every time this runs.
 name: buoys
 on:
   schedule: [{ cron: "7,22,37,52 * * * *" }]

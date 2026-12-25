@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Surf</title>
-<meta name="description" content="90-day surf outlook">
+<meta name="description" content="Surf forecast, 16 days hour by hour and 90 days out">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Surf">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6eee0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1714" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b2545">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -19,50 +18,26 @@
 </head>
 <body>
 <main>
-  <header>
-    <button id="spotBtn" aria-label="Choose spot"><span id="spotName">Surf</span>
-      <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button id="alertBtn" class="icon" hidden aria-label="Warnings">
-      <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z M12 10v5 M12 18v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
-    <button id="starBtn" class="icon" aria-label="Favorite">
-      <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-  </header>
-
-  <section id="now" aria-live="polite"></section>
-
-  <section id="day">
-    <div class="head"><h2 id="dayTitle">Today</h2><p id="readout"></p></div>
-    <div id="dayChart" class="chart"></div>
-  </section>
-
-  <section id="long">
-    <div class="head"><h2>90 days</h2>
-      <p class="key"><i class="good"></i>good <i class="fair"></i>fair <i class="poor"></i>poor <i class="usual"></i>usual</p></div>
-    <div id="longChart" class="chart"></div>
-    <p class="note">band: usual size · stripe: greener = better odds</p>
-  </section>
-
-  <footer>
-    <span id="status"></span>
-    <span><a href="https://open-meteo.com/">Open-Meteo</a> · NOAA · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · estimates, not safety advice</span>
-  </footer>
+  <div id="v-spots" class="view" hidden></div>
+  <div id="v-forecast" class="view" hidden></div>
+  <div id="v-map" class="view" hidden></div>
+  <div id="v-buoys" class="view" hidden></div>
+  <div id="v-more" class="view" hidden></div>
 </main>
 
-<div id="drawer" class="sheet" hidden>
-  <header><h2>Spots</h2><button id="addBtn" class="icon" aria-label="Add a spot"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="icon close" aria-label="Close">✕</button></header>
-  <div id="list" class="body"></div>
-</div>
+<nav id="tabs">
+  <a id="t-spots" href="#spots"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Spots</a>
+  <a id="t-forecast" href="#forecast"><svg viewBox="0 0 24 24"><path d="M2 17c2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2 2.500 2 5 2M4 12c0-5 4-8 9-8 3 0 5 2 5 4-2-1-5 0-5 3 0 1 1 2 2 2"/></svg>Forecast</a>
+  <a id="t-map" href="#map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</a>
+  <a id="t-buoys" href="#buoys"><svg viewBox="0 0 24 24"><path d="M12 3v4M9 7h6l2 9H7zM3 19c2 0 2-1.500 4.500-1.500S10 19 12 19s2-1.500 4.500-1.500S19 19 21 19"/></svg>Buoys</a>
+  <a id="t-more" href="#more"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20a2 2 0 0 0 4 0"/></svg>Alerts &amp; more</a>
+</nav>
 
-<div id="mapSheet" class="sheet" hidden>
-  <header><form id="search"><input id="q" type="search" placeholder="Search a beach, or tap the map" autocomplete="off" enterkeyhint="search"></form><button class="icon close" aria-label="Close">✕</button></header>
-  <div id="map"></div>
-  <div id="addBar" hidden><input id="newName" aria-label="Spot name" placeholder="Spot name"><button id="save">Add</button></div>
-  <p id="mapMsg"></p>
-</div>
-
-<div id="info" class="sheet small" hidden>
-  <header><h2 id="infoTitle"></h2><button class="icon close" aria-label="Close">✕</button></header>
-  <div id="infoBody" class="body"></div>
+<div id="sheet" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header><h2 id="sheetTitle"></h2><button class="icon" id="sheetClose" aria-label="Close">✕</button></header>
+    <div id="sheetBody"></div>
+  </div>
 </div>
 
 <script src="vendor/leaflet.js"></script>

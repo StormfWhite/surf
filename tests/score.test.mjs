@@ -27,9 +27,17 @@ test('wind is named from where it blows against the beach', () => {
   assert.equal(S.windType(5, 170, 170), 'glassy');
 });
 
-test('clean long-period swell is good, onshore chop is poor', () => {
-  assert.equal(S.grade(S.quality({ h: 1.2, period: 12, dir: 170, wind: 12, windDir: 350 }, spot)), 'good');
-  assert.equal(S.grade(S.quality({ h: 1.2, period: 6, dir: 170, wind: 35, windDir: 170 }, spot)), 'poor');
+test('clean long-period swell rates high, onshore chop very poor', () => {
+  assert.equal(S.gradeLabel(S.quality({ h: 1.2, period: 12, dir: 170, wind: 12, windDir: 350 }, spot)), 'Good');
+  assert.equal(S.gradeLabel(S.quality({ h: 1.2, period: 6, dir: 170, wind: 35, windDir: 170 }, spot)), 'Very poor');
+});
+
+test('seven levels, with words for size, suit and power', () => {
+  assert.deepEqual([0, 0.2, 0.35, 0.45, 0.6, 0.8, 1].map(S.grade), ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']);
+  assert.equal(S.grade(null), null);
+  assert.equal(S.bodyHeight(3.5), 'waist to chest');
+  assert.match(S.wetsuit(45), /5\/4/);
+  assert.ok(Math.abs(S.wavePower(1, 10) - 4.9) < 1e-9);
 });
 
 test('direction median wraps through north', () => {
@@ -108,4 +116,18 @@ test('a sound behind a barrier island is not the surf side', () => {
   const sound = [{ lat: 34.22, lon: -77.803 }, { lat: 34.20, lon: -77.803 }];
   const mainland = [{ lat: 34.20, lon: -77.806 }, { lat: 34.22, lon: -77.806 }];
   assert.equal(facingFromCoast([ocean, sound, mainland], 34.21, -77.8028, 2.5).facing, 90);
+});
+
+test('a tiny change in wind, size or period never jumps the rating', async () => {
+  const { windScore, sizeScore, periodScore } = await import('../js/score.js');
+  for (let a = 0; a <= 180; a += 1) for (let kmh = 0; kmh < 80; kmh += 1) {
+    assert.ok(Math.abs(windScore(kmh, a, 0) - windScore(kmh + 1, a, 0)) < 0.12, `wind speed ${kmh} at ${a}`);
+    assert.ok(Math.abs(windScore(kmh, a, 0) - windScore(kmh, a + 1, 0)) < 0.05, `wind angle ${a} at ${kmh}`);
+  }
+  for (let x = 0; x < 20; x += 0.1) {
+    assert.ok(Math.abs(sizeScore(x) - sizeScore(x + 0.1)) < 0.07, `size ${x}`);
+    assert.ok(Math.abs(periodScore(x) - periodScore(x + 0.1)) < 0.02, `period ${x}`);
+  }
+  // offshore beats cross beats onshore at the same speed
+  assert.ok(windScore(25, 180, 0) > windScore(25, 90, 0) && windScore(25, 90, 0) > windScore(25, 0, 0));
 });

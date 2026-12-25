@@ -37,8 +37,17 @@ export function heightRange(ft) {
 }
 
 const steps = (v, table, last) => { for (const [lim, s] of table) if (v < lim) return s; return last; };
-export const sizeScore = (ft) => steps(ft, [[1, 0.05], [2, 0.45], [3, 0.75], [8, 1], [12, 0.8]], 0.5);
-export const periodScore = (s) => steps(s, [[6, 0.25], [8, 0.55], [10, 0.75], [13, 0.95]], 1);
+// straight lines between [x, y] points, so a small change never jumps the rating
+const curve = (x, pts) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [a, ya] = pts[i - 1], [b, yb] = pts[i];
+    if (x <= b) return ya + (yb - ya) * ((x - a) / (b - a));
+  }
+  return pts.at(-1)[1];
+};
+export const sizeScore = (ft) => curve(ft, [[0.8, 0.05], [1.5, 0.45], [2.5, 0.8], [3.5, 1], [8, 1], [10, 0.8], [14, 0.5]]);
+export const periodScore = (s) => curve(s, [[5, 0.25], [7, 0.55], [9, 0.75], [11.5, 0.95], [14, 1]]);
 
 // wind direction is where it blows FROM
 export function windType(speedKmh, from, facing) {
@@ -48,14 +57,17 @@ export function windType(speedKmh, from, facing) {
   return a >= 120 ? 'offshore' : a <= 60 ? 'onshore' : 'cross';
 }
 
+// score by knots for a wind straight off the land, along the beach, and straight in
+const WIND = {
+  off: [[4, 1], [15, 1], [22, 0.75], [30, 0.45], [40, 0.25]],
+  cross: [[4, 1], [8, 0.75], [14, 0.5], [22, 0.28], [30, 0.2]],
+  on: [[4, 1], [8, 0.6], [12, 0.4], [18, 0.18], [28, 0.12]],
+};
 export function windScore(speedKmh, from, facing) {
-  const type = windType(speedKmh, from, facing);
-  if (type == null) return 0.7;
-  const kt = speedKmh * KT;
-  if (type === 'glassy') return 1;
-  if (type === 'offshore') return steps(kt, [[18, 1], [25, 0.7]], 0.4);
-  if (type === 'cross') return steps(kt, [[10, 0.75], [18, 0.5]], 0.25);
-  return steps(kt, [[10, 0.55], [15, 0.35]], 0.15);
+  if (speedKmh == null || from == null) return 0.7;
+  const kt = speedKmh * KT, a = angleDiff(from, facing), cross = curve(kt, WIND.cross);
+  const mix = (other, t) => cross + (curve(kt, other) - cross) * Math.max(0, Math.min(1, t));
+  return a < 90 ? mix(WIND.on, (75 - a) / 30) : mix(WIND.off, (a - 105) / 30);
 }
 
 export function quality({ h, period, dir, wind, windDir }, spot) {
@@ -63,8 +75,21 @@ export function quality({ h, period, dir, wind, windDir }, spot) {
   if (ft == null) return null;
   return sizeScore(ft) * (0.4 + 0.6 * periodScore(period)) * windScore(wind, windDir, spot.facing);
 }
-export const GOOD = 0.6, FAIR = 0.33;
-export const grade = (q) => (q == null ? null : q >= GOOD ? 'good' : q >= FAIR ? 'fair' : 'poor');
+
+// seven steps, worst to best: [lowest quality, css key, label]
+export const LEVELS = [
+  [0, 'r1', 'Very poor'], [0.15, 'r2', 'Poor'], [0.3, 'r3', 'Poor to fair'], [0.42, 'r4', 'Fair'],
+  [0.55, 'r5', 'Fair to good'], [0.7, 'r6', 'Good'], [0.98, 'r7', 'Epic'],
+];
+export const FAIR = LEVELS[3][0], GOOD = LEVELS[5][0];
+export const level = (q) => (q == null ? -1 : LEVELS.findLastIndex(([min]) => q >= min));
+export const grade = (q) => LEVELS[level(q)]?.[1] ?? null;
+export const gradeLabel = (q) => LEVELS[level(q)]?.[2] ?? '';
+
+export const bodyHeight = (ft) => steps(ft, [[0.8, 'flat'], [2, 'ankle to knee'], [3, 'knee to waist'], [4, 'waist to chest'], [5, 'chest to shoulder'], [6.5, 'head high'], [8, 'overhead'], [11, 'well overhead']], 'double overhead+');
+export const wetsuit = (f) => steps(f, [[43, '6/5 mm, hood, boots, gloves'], [52, '5/4 mm, boots, gloves'], [58, '4/3 mm, boots'], [64, '3/2 mm'], [70, '2 mm or spring suit'], [75, 'top or shorts']], 'shorts');
+// deep-water wave power, kW per metre of crest
+export const wavePower = (h, period) => (h == null || period == null ? null : 0.49 * h * h * period);
 
 // ---- dates: everything is the spot's local wall-clock time, as "YYYY-MM-DD[THH:MM]" strings.
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
