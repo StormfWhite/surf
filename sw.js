@@ -1,5 +1,5 @@
 // The app shell works offline and shows weekend alerts; data is cached by the app itself.
-const VERSION = 'surf-v4';
+const VERSION = 'surf-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'spots.json', 'correction.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'js/app.js', 'js/state.js', 'js/sheet.js', 'js/format.js', 'js/data.js', 'js/score.js', 'js/charts.js', 'js/newspot.js', 'js/outlook.js', 'js/alert-rule.js', 'js/vapid.js',
   'js/views/spots.js', 'js/views/forecast.js', 'js/views/map.js', 'js/views/buoys.js', 'js/views/more.js',

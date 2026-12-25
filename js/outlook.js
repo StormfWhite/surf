@@ -11,8 +11,8 @@ function windAt(hours, h, spot) {
 }
 const windPhrase = (w) => (w.type === 'glassy' ? 'glassy' : `${HOW[w.type]} ${w.dir} ${w.kt} kt`);
 
-export function outlook({ hours, spot, light, tides }) {
-  const best = bestWindow(hours, spot, light);
+// best: the window already on screen, so the words never disagree with it
+export function outlook({ hours, spot, light, tides, best = bestWindow(hours, spot, light) }) {
   if (!best) return [];
   const mid = hours.find((o) => hourOf(o.t) === Math.floor(best.from) + 1) || hours.find((o) => hourOf(o.t) === best.from);
   const ft = surfFt(mid.h, mid.period, mid.dir, spot);

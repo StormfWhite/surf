@@ -11,6 +11,12 @@ Open https://stormfwhite.github.io/surf/ in Safari → Share → Add to Home Scr
 | 16–90 | What that date is usually like (10 years of history). Not a forecast |
 | 0–90 | Tides (NOAA), sun and moon |
 
+Five screens: Spots, Forecast, Map (with Windy layers), Buoys, and Alerts & more (session log, units).
+
+## Weekend alerts
+A GitHub job sends a web push when Rockaway or Long Beach looks surfable that weekend (`js/alert-rule.js`).
+To add a phone, turn alerts on in the app, then run `python3 tools/add_phone.py <code from the app>`.
+
 Heights are estimates, not safety advice.
 
 Data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use), NOAA CO-OPS and NDBC,
@@ -20,4 +26,5 @@ National Weather Service, © OpenStreetMap contributors.
 - `node --test tests/*.test.mjs`
 - `node tools/check_spots.mjs` rebuilds `spots.json` from `tools/spots_src.txt`
 - `python3 tools/backtest.py` scores the history ranges against buoys and writes `correction.json`
-- Bump `VERSION` in `sw.js` when files change
+- Bump `VERSION` in `sw.js` when files change, or phones keep the old copy
+- `node tools/alerts.mjs state.json --dry` shows what the alert would say

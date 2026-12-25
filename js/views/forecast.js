@@ -132,6 +132,13 @@ function renderWarn() {
   $('fWarn').innerHTML = w.length ? `<button class="warn">⚠ ${esc(w[0].event)}${w.length > 1 ? ` +${w.length - 1} more` : ''} <span>Read</span></button>` : '';
 }
 
+// the best window still to come: today's remaining hours, or tomorrow's once the light has gone
+function bestAhead(now) {
+  const d0 = days[0], late = S.hourOf(now) > d0.light.last - 1;
+  const best = late ? days[1].best : bestWindow(hoursOf(d0.date).filter((h) => h.t >= now.slice(0, 13)), spot, d0.light) || d0.best;
+  return { late, best };
+}
+
 function renderHero(now) {
   const o = got.fc?.hours.find((h) => h.t.slice(0, 13) === now.slice(0, 13));
   if (!o || o.h == null) {
@@ -141,8 +148,7 @@ function renderHero(now) {
   }
   const q = S.quality(o, spot), ft = S.surfFt(o.h, o.period, o.dir, spot);
   const t = tides(), next = t && S.nextTide(t, now), lvl = t && S.tideAt(t, now);
-  const d0 = days[0], late = S.hourOf(now) > d0.light.last - 1;
-  const best = late ? days[1].best : bestWindow(hoursOf(d0.date).filter((h) => h.t >= now.slice(0, 13)), spot, d0.light) || d0.best;
+  const { late, best } = bestAhead(now);
   const b = data.buoys[spot.buoy], fresh = b && Date.now() - Date.parse(b.t) < 8 * HOUR;
   const wtype = S.windType(o.wind, o.windDir, spot.facing);
   const water = fresh && b.wtmp != null ? b.wtmp : o.water;
@@ -166,10 +172,9 @@ function renderHero(now) {
 }
 
 function renderSummary() {
-  const d = days[0];
-  const late = got.fc && S.hourOf(S.nowLocal(tz())) > d.light.last - 1;
-  const day = late ? days[1] : d;
-  const lines = got.fc ? outlook({ hours: hoursOf(day.date), spot, light: day.light, tides: tides() }) : [];
+  const { late, best } = got.fc ? bestAhead(S.nowLocal(tz())) : {};
+  const day = days[late ? 1 : 0];
+  const lines = got.fc ? outlook({ hours: hoursOf(day.date), spot, light: day.light, tides: tides(), best: best || undefined }) : [];
   $('fSummary').hidden = !lines.length;
   $('fSummary').innerHTML = `<h2>${late ? 'Tomorrow' : 'Today'} <small>automatic summary</small></h2><p>${lines.map(esc).join(' ')}</p>`;
 }
