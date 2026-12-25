@@ -36,7 +36,7 @@ async function turnOn() {
 
 function drawAlerts() {
   const box = $('alerts');
-  const rule = '<p class="sub">A notification on Thursday when Rockaway or Long Beach has at least 3 daylight hours of fair or better surf that weekend (2 ft or more). One more if that changes.</p>';
+  const rule = '<p class="sub">A notification on Thursday when a beach near Brooklyn (Rockaway 90th or 67th, Long Beach, Lido or Jones) has at least 3 daylight hours of fair or better surf that weekend (2 ft or more). One more if that changes.</p>';
   if (isIOS() && !installed()) {
     box.innerHTML = `${rule}<p><b>First add this app to your home screen:</b></p><ol><li>Tap the Share button in Safari</li><li>Tap “Add to Home Screen”</li><li>Open Surf from the new icon and come back here</li></ol>`;
   } else if (!canPush()) {

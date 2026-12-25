@@ -48,8 +48,8 @@ async function weekend() {
   const first = windows[0];
   card.href = first ? `#forecast/${data.builtIn.find((s) => s.name === first.spot).id}/${first.date}` : '#forecast/rockaway-90th-st';
   card.innerHTML = `<h2>NYC this weekend</h2>${windows.length
-    ? windows.map((w) => `<p><span class="chip ${grade(w.q)}">${gradeLabel(w.q)}</span> <b>${F.dayName(w.date)}</b> ${F.clock(w.from)}–${F.clock(w.to)} · ${F.range(w.ft)} ${F.hUnit()} · ${esc(w.spot)}</p>`).join('')
-    : '<p>Nothing surfable at Rockaway or Long Beach yet.</p>'}
+    ? windows.map((w) => `<p><span class="chip ${grade(w.q)}">${gradeLabel(w.q)}</span> <b>${F.dayName(w.date)}</b> ${F.clock(w.from)}–${F.clock(w.to)} · ${F.range(w.ft)} ${F.hUnit()} · ${esc(w.spot)}${w.also.length ? `<br><small class="sub">also ${esc(w.also.join(', '))}</small>` : ''}</p>`).join('')
+    : '<p>Nothing surfable near Brooklyn yet.</p>'}
     ${alertsOn() ? '' : '<span class="link" data-alerts>🔔 Get a notification when it is</span>'}`;
   card.hidden = !!query;
 }

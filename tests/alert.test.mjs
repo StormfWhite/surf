@@ -71,3 +71,12 @@ test('the offline copy lists every script, so a new file cannot be forgotten', a
   assert.ok(files.length > 10);
   for (const f of files) assert.ok(sw.includes(`'js/${f}'`), `sw.js is missing js/${f}`);
 });
+
+test('the nearest beach is named first unless another is clearly better; the rest are listed', () => {
+  const at = (name, pick) => ({ spot: { ...spot, name }, hours: make('2026-12-31', (d, h) => (d === SAT ? pick : flat))[0].hours });
+  const [same] = weekendWindows([at('Near', good), at('Far', good)], THU);
+  assert.equal(same.spot, 'Near');
+  assert.deepEqual(same.also, ['Far']);
+  const [better] = weekendWindows([at('Near', { ...good, period: 8, wind: 22 }), at('Far', good)], THU);
+  assert.equal(better.spot, 'Far');
+});

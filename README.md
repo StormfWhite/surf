@@ -14,7 +14,7 @@ Open https://stormfwhite.github.io/surf/ in Safari → Share → Add to Home Scr
 Five screens: Spots, Forecast, Map (with Windy layers), Buoys, and Alerts & more (session log, units).
 
 ## Weekend alerts
-A GitHub job sends a web push when Rockaway or Long Beach looks surfable that weekend (`js/alert-rule.js`).
+A GitHub job sends a web push when a beach near Brooklyn (Rockaway to Jones Beach) looks surfable that weekend (`js/alert-rule.js`).
 To add a phone, turn alerts on in the app, then run `python3 tools/add_phone.py <code from the app>`.
 
 Heights are estimates, not safety advice.
