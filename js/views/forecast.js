@@ -21,6 +21,7 @@ function mount() {
     </header>
     <div id="fWarn"></div>
     <div id="fNow" class="card hero"></div>
+    <section id="fCam" class="card cam" hidden></section>
     <div id="fSummary" class="card" hidden></div>
     <div class="sticky"><div id="fDays" class="days" role="tablist"></div><div id="fRead" class="read" aria-live="polite"></div></div>
     <div id="fHourly">
@@ -78,6 +79,16 @@ function renderShell() {
   $('fNow').innerHTML = '<p class="empty">Loading the forecast…</p>';
   for (const id of ['fDays', 'fRead', 'fWarn', 'fTable', 'fWeather', 'fNear', 'cSurf', 'cSwell', 'cWind', 'cTide', 'cLong']) $(id).innerHTML = '';
   $('fSummary').hidden = true; $('fUsual').hidden = true;
+  renderCam();
+}
+
+// drawn once per spot, so a refresh never restarts a playing stream
+function renderCam() {
+  const links = [spot.surfline && [spot.surfline, 'Surfline cam'], spot.cam && [spot.cam, 'Another cam site']].filter(Boolean);
+  $('fCam').hidden = !spot.yt && !links.length;
+  $('fCam').innerHTML = `${spot.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(spot.yt)}?playsinline=1&rel=0" title="Live cam" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <p class="sub">${esc(spot.ytName)}. If it says unavailable, the owner has stopped the stream.</p>` : ''}
+    ${links.length ? `<div class="actions">${links.map(([u, n]) => `<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">📷 ${n} ↗</a>`).join('')}</div>` : ''}`;
 }
 
 const tz = () => got?.fc?.tz || spot.tz;
@@ -154,7 +165,7 @@ function renderHero(now) {
   const water = fresh && b.wtmp != null ? b.wtmp : o.water;
   // ripples too small to surf are left to the chart
   const swells = C.SWELLS.map(([k]) => o.swells?.[k] && { ...o.swells[k], k }).filter((w) => w && w.h >= 0.25);
-  const cam = spot.cam || `https://www.google.com/search?q=${encodeURIComponent(spot.name + ' live surf cam')}`;
+  const hasCam = spot.yt || spot.surfline || spot.cam;
   $('fNow').innerHTML = `
     <div class="rating ${S.grade(q)}">${S.gradeLabel(q)}</div>
     <div class="scale">${S.LEVELS.map(([, c], i) => `<i class="${c}${i === S.level(q) ? ' on' : ''}"></i>`).join('')}</div>
@@ -167,8 +178,9 @@ function renderHero(now) {
       <div><dt>Water ${F.temp(water)}</dt><dd>${water == null ? '' : S.wetsuit(water * 1.8 + 32)}</dd><dd class="sub">air ${F.temp(o.air)}</dd></div>
     </dl>
     ${fresh && b.wvht != null ? `<a class="buoyline" href="#buoys/${esc(spot.buoy)}">Buoy ${esc(spot.buoy)}: ${F.fromM(b.wvht)} ${F.hUnit()}${b.dpd != null ? ` every ${Math.round(b.dpd)}s` : ''} · ${F.ago(b.t)}</a>` : ''}
-    <div class="actions"><a class="btn plain" href="${esc(cam)}" target="_blank" rel="noopener">📷 ${spot.cam ? 'Live cam' : 'Find a cam'}</a><button class="btn plain" id="logIt">✎ Log a session</button></div>`;
+    <div class="actions">${hasCam ? '<button class="btn plain" id="toCam">📷 Cam</button>' : `<a class="btn plain" href="https://www.google.com/search?q=${encodeURIComponent(spot.name + ' live surf cam')}" target="_blank" rel="noopener">📷 Find a cam</a>`}<button class="btn plain" id="logIt">✎ Log a session</button></div>`;
   $('logIt').onclick = () => logSheet(spot, o);
+  if (hasCam) $('toCam').onclick = () => $('fCam').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function renderSummary() {
