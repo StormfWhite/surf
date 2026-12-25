@@ -85,7 +85,7 @@ function renderShell() {
 
 // drawn once per spot, so a refresh never restarts a playing stream
 function renderCam() {
-  const links = [spot.surfline && [spot.surfline, 'Surfline cam'], spot.cam && [spot.cam, 'Another cam site']].filter(Boolean);
+  const links = [spot.surfline && [spot.surfline, 'Surfline cam'], spot.cam && [spot.cam, 'Another cam site'], spot.street].filter(Boolean);
   $('fCam').hidden = !spot.yt && !links.length;
   $('fCam').innerHTML = `${spot.yt ? '<div id="fYt"></div>' : ''}
     ${links.length ? `<div class="actions">${links.map(([u, n]) => `<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">📷 ${n} ↗</a>`).join('')}</div>` : ''}`;
