@@ -12,6 +12,32 @@ export function dead(msg, seen) {
   return info.playerState === 1 && seen.live === false;
 }
 
+// WebCOOS coastal cameras: a plain video stream that they invite other sites to show
+export function livePlayer(box, [url, name, page]) {
+  const link = () => {
+    box.innerHTML = `<p><a class="btn plain wide" href="${esc(page)}" target="_blank" rel="noopener">📷 Watch on WebCOOS ↗</a></p><p class="sub">${esc(name)}</p>`;
+  };
+  const video = document.createElement('video');
+  if (!navigator.onLine || !video.canPlayType('application/vnd.apple.mpegurl')) return link();
+  Object.assign(video, { muted: true, controls: true, playsInline: true, preload: 'none', src: url });
+  video.setAttribute('playsinline', '');
+  video.setAttribute('aria-label', `Live cam: ${name}`);
+  // the server now and then answers "busy": try again before giving up
+  let tries = 0;
+  video.onerror = () => {
+    if (++tries > 2) return link();
+    setTimeout(() => { if (video.isConnected) { video.load(); video.play().catch(() => {}); } }, 3000 * tries);
+  };
+  box.innerHTML = `<p class="sub">Live: ${esc(name)} · <a href="${esc(page)}" target="_blank" rel="noopener">WebCOOS</a></p>`;
+  box.prepend(video);
+  // stream only while it is on screen, to spare mobile data
+  const watch = new IntersectionObserver(([e]) => {
+    if (!video.isConnected) { watch.disconnect(); video.removeAttribute('src'); video.load(); return; }
+    if (e.isIntersecting) video.play().catch(() => {}); else video.pause();
+  }, { threshold: 0.5 });
+  watch.observe(video);
+}
+
 export function player(box, spot) {
   const link = () => {
     box.innerHTML = `<p><a class="btn plain wide" href="${esc(spot.ytMore)}" target="_blank" rel="noopener">📷 Watch on the cam owner’s page ↗</a></p><p class="sub">${esc(spot.ytName)}</p>`;

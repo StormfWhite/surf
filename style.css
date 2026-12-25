@@ -105,6 +105,7 @@ svg .r1, svg .r2, svg .r3, svg .r4, svg .r5, svg .r6, svg .r7 { fill: var(--c); 
 .buoyline { display: block; font-size: 13px; margin-bottom: 8px; }
 .actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .cam .actions { grid-auto-flow: row; }
+.cam video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: #000; margin-bottom: 6px; }
 .cam iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; margin-bottom: 6px; }
 .sticky { position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 20; background: var(--bg); padding: 8px 0 4px; box-shadow: 0 6px 8px -8px #0006; }
 .days { display: flex; gap: 6px; overflow-x: auto; padding: 0 10px 6px; scrollbar-width: none; position: relative; }

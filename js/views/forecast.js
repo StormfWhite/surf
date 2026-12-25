@@ -8,7 +8,7 @@ import { outlook } from '../outlook.js';
 import * as C from '../charts.js';
 import { sheet, closeSheet } from '../sheet.js';
 import { logSheet } from './more.js';
-import { player } from '../cam.js';
+import { player, livePlayer } from '../cam.js';
 
 let el, spot, got = null, days = [], sel = 0, hour = 12, token = 0, wantDate = null, loadedAt = 0, userPicked = false;
 
@@ -86,10 +86,11 @@ function renderShell() {
 // drawn once per spot, so a refresh never restarts a playing stream
 function renderCam() {
   const links = [spot.surfline && [spot.surfline, 'Surfline cam'], spot.cam && [spot.cam, 'Another cam site'], spot.street].filter(Boolean);
-  $('fCam').hidden = !spot.yt && !links.length;
-  $('fCam').innerHTML = `${spot.yt ? '<div id="fYt"></div>' : ''}
+  $('fCam').hidden = !spot.live && !spot.yt && !links.length;
+  $('fCam').innerHTML = `${spot.live ? '<div id="fLive"></div>' : ''}${spot.yt ? '<div id="fYt"></div>' : ''}
     ${links.length ? `<div class="actions">${links.map(([u, n]) => `<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">📷 ${n} ↗</a>`).join('')}</div>` : ''}`;
   if (spot.yt) player($('fYt'), spot);
+  if (spot.live) livePlayer($('fLive'), spot.live);
 }
 
 const tz = () => got?.fc?.tz || spot.tz;
@@ -166,7 +167,7 @@ function renderHero(now) {
   const water = fresh && b.wtmp != null ? b.wtmp : o.water;
   // ripples too small to surf are left to the chart
   const swells = C.SWELLS.map(([k]) => o.swells?.[k] && { ...o.swells[k], k }).filter((w) => w && w.h >= 0.25);
-  const hasCam = spot.yt || spot.surfline || spot.cam;
+  const hasCam = spot.live || spot.yt || spot.surfline || spot.cam;
   $('fNow').innerHTML = `
     <div class="rating ${S.grade(q)}">${S.gradeLabel(q)}</div>
     <div class="scale">${S.LEVELS.map(([, c], i) => `<i class="${c}${i === S.level(q) ? ' on' : ''}"></i>`).join('')}</div>
