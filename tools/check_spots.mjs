@@ -21,7 +21,7 @@ for (const line of src) {
   const spot = { id, name, region, lat: +lat, lon: +lon, facing: +facing, ...(window ? { window: window.split(',').map(Number) } : {}), tz: +lon > -100 ? 'America/New_York' : 'America/Los_Angeles' };
   const old = have.get(id);
   if (old?.sea && old?.tide && old.facing === spot.facing) { spots.push({ ...old, ...spot }); continue; }
-  for (const k of ['cam', 'source', 'notes', 'yt', 'ytName', 'surfline']) if (old?.[k]) spot[k] = old[k]; // added by hand in spots.json
+  for (const k of ['cam', 'source', 'notes', 'yt', 'ytName', 'ytMore', 'surfline']) if (old?.[k]) spot[k] = old[k]; // added by hand in spots.json
   try {
     const coast = await findFacing(spot.lat, spot.lon).catch((e) => ({ err: e.message }));
     const sea = await findSea(spot.lat, spot.lon, spot.facing);

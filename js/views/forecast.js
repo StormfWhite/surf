@@ -8,6 +8,7 @@ import { outlook } from '../outlook.js';
 import * as C from '../charts.js';
 import { sheet, closeSheet } from '../sheet.js';
 import { logSheet } from './more.js';
+import { player } from '../cam.js';
 
 let el, spot, got = null, days = [], sel = 0, hour = 12, token = 0, wantDate = null, loadedAt = 0, userPicked = false;
 
@@ -86,9 +87,9 @@ function renderShell() {
 function renderCam() {
   const links = [spot.surfline && [spot.surfline, 'Surfline cam'], spot.cam && [spot.cam, 'Another cam site']].filter(Boolean);
   $('fCam').hidden = !spot.yt && !links.length;
-  $('fCam').innerHTML = `${spot.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(spot.yt)}?playsinline=1&rel=0" title="Live cam" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-    <p class="sub">${esc(spot.ytName)}. If it says unavailable, the owner has stopped the stream.</p>` : ''}
+  $('fCam').innerHTML = `${spot.yt ? '<div id="fYt"></div>' : ''}
     ${links.length ? `<div class="actions">${links.map(([u, n]) => `<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">📷 ${n} ↗</a>`).join('')}</div>` : ''}`;
+  if (spot.yt) player($('fYt'), spot);
 }
 
 const tz = () => got?.fc?.tz || spot.tz;
